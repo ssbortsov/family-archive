@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Архив Борцовых</title>
+<meta name="claude:search" content="Интерактивный семейный архив: веерное родословное древо и схема родства, карточки людей, выписки из переписей и сканы документов, хроника, карта мест и история семьи главами. Можно искать, приближать древо и карту, загружать сканы и фотографии. Светлая страница с засечками и четырьмя цветами ветвей.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfcfa,#121513);--card:light-dark(#ffffff,#1c211e);--ink:light-dark(#18201b,#eef2ec);--mut:light-dark(#5a665e,#a3aea6);--line:light-dark(#dde3dc,#323a35);--soft:light-dark(#eff3ed,#252c28);
+--igor:light-dark(#b5d3a5,#4b6b40);--rimma:light-dark(#efd58c,#77622a);--leb:light-dark(#a9cbe4,#3a5f7a);--kry:light-dark(#efb7bf,#7d444f);--me:light-dark(#18201b,#eef2ec);--acc:light-dark(#2c6b45,#8fd0a3);--water:light-dark(#d5e6ec,#1c2f38);--land:light-dark(#fbfcfa,#161a18);
+--serif:Literata,Georgia,serif;--sans:"Golos Text",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+a{color:var(--acc)}h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.15;margin:0;letter-spacing:-.01em;text-wrap:balance}p{margin:0}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.bar{position:fixed;z-index:20;display:flex;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;box-shadow:0 6px 24px rgb(0 0 0/.07)}
+.bar button{min-height:40px;padding:0 14px;border-radius:10px;font-size:15px;white-space:nowrap}
+.bar button:hover{background:var(--soft)}.bar button[aria-pressed=true],.bar button[aria-current]{background:var(--ink);color:var(--bg)}
+#brand{left:16px;top:16px;padding:4px 14px}#brand button{font:italic 19px var(--serif);padding:0;min-height:40px}#brand button:hover{background:none}
+#tools{right:16px;top:16px}#nav{left:16px;bottom:16px}#ctl{right:16px;bottom:16px}
+#mode{left:50%;top:16px;transform:translateX(-50%)}
+#ctl span{align-self:center;min-width:52px;text-align:center;font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
+
+.view{position:absolute;inset:0;display:none}.view.on{display:block}
+.stage{overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.stage.drag{cursor:grabbing}
+.world{position:absolute;left:0;top:0;transform-origin:0 0}
+.page{overflow:auto;padding:104px max(5vw,16px) 120px}
+.wrap{max-width:1160px;margin:auto}
+
+/* веер */
+#fan .seg{cursor:pointer}#fan .seg path{stroke:var(--bg);stroke-width:2.5;transition:filter .15s}#fan .seg:hover path:first-child{filter:brightness(1.06) saturate(1.2)}#fan .seg:focus{outline:none}#fan .seg:focus-visible path:first-child{stroke:var(--ink)}
+#fan text{font-family:var(--serif);fill:var(--ink);pointer-events:none}#fan .s{font-family:var(--sans);fill:var(--ink);opacity:.72}
+#hint{position:absolute;left:16px;top:84px;max-width:270px;font-size:15px;line-height:1.45;color:var(--mut);pointer-events:none}
+#hint h1{font-size:34px;color:var(--ink);margin-bottom:8px;line-height:1.05}
+
+/* схема */
+.pc{position:absolute;width:180px;height:96px;border-radius:14px;padding:8px 10px;display:grid;place-content:center;text-align:center;font:500 20px/23px var(--serif);color:var(--ink);border:1px solid transparent}
+.pc small{display:block;font:16px/21px var(--sans);opacity:.75}.pc.gap{background:var(--bg)!important;border:1.5px dashed var(--mut)}.pc:hover{box-shadow:0 0 0 2px var(--ink)}
+#elder{position:absolute;z-index:3;right:88px;top:22px;border:1px solid var(--line)}@media(max-width:759px){#elder{right:auto;left:12px;top:80px}}.pc.me{background:var(--ink);color:var(--bg)}
+
+/* документы */
+.grid{columns:4 230px;column-gap:20px}
+.doc{break-inside:avoid;display:block;width:100%;margin:0 0 20px;padding:20px;border-radius:4px;background:light-dark(#f3ead2,#3a3426);box-shadow:0 1px 2px rgb(0 0 0/.14),0 10px 24px -14px rgb(0 0 0/.35);transition:transform .15s}
+.doc:hover{transform:translateY(-3px)}
+.doc time,.doc small{display:block;font-size:14px;color:var(--mut)}.doc q{display:block;font:italic 17px/1.42 var(--serif);margin:10px 0 14px;quotes:none}.doc b{display:block;font:500 17px/1.25 var(--serif)}
+.doc.web{background:var(--card);border:1px solid var(--line)}.doc.say{background:light-dark(#dcebd3,#2c4030)}
+.doc.want{background:none;border:1.5px dashed var(--mut);box-shadow:none}.doc.want i{display:inline-block;margin-top:12px;font-style:normal;font-weight:500;color:var(--acc);font-size:15px}
+.doc.scan{padding:0;background:var(--card);overflow:hidden}.doc.scan img{display:block;width:100%}.doc.scan div{padding:12px 14px}
+.lead{display:flex;flex-wrap:wrap;gap:8px 32px;align-items:end;justify-content:space-between;margin-bottom:32px}.lead h1{font-size:clamp(32px,5vw,48px)}.lead p{max-width:46ch;color:var(--mut)}
+.idx{width:100%;border-collapse:collapse}.idx button{display:grid;grid-template-columns:150px minmax(0,1fr) 210px;gap:16px;width:100%;padding:14px 8px;border-top:1px solid var(--line);align-items:baseline}.idx button:hover{background:var(--soft)}.idx b{font:500 18px/1.3 var(--serif)}.idx span{color:var(--mut);font-size:15px}
+
+/* хроника */
+.ev{display:grid;grid-template-columns:170px 24px minmax(0,1fr);max-width:860px;margin:auto}
+.ev>time{font:28px/1.15 var(--serif);text-align:right;padding-right:8px;color:var(--ink)}.ev.long>time{font-size:21px;padding-top:5px}
+.ev>i{position:relative}.ev>i::before{content:"";position:absolute;left:11px;top:0;bottom:0;width:2px;background:var(--line)}.ev>i::after{content:"";position:absolute;left:5px;top:10px;width:14px;height:14px;border-radius:50%;background:var(--igor);border:2px solid var(--bg)}.ev.old>i::after,.ev.hyp>i::after{background:var(--bg);border-color:var(--mut)}
+.ev>div{padding:0 0 40px 16px}.ev h3{font-size:22px;margin:4px 0 6px}.ev p{color:var(--mut);max-width:58ch}
+.jump{max-width:860px;margin:0 auto 40px;padding:20px 24px;border-radius:14px;background:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.chip{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:4px 12px 4px 5px;border-radius:18px;background:var(--soft);font-size:15px}.chip:hover{background:var(--line)}.chip.d{padding-left:12px;border-radius:9px}
+.av{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font:500 13px var(--serif);color:var(--ink);background:var(--soft);overflow:hidden}.av img{width:100%;height:100%;object-fit:cover}
+
+/* карта */
+#map canvas{position:absolute;inset:0;width:100%;height:100%}
+.pin{position:absolute;transform:translate(-50%,-13px);display:grid;justify-items:center;gap:3px;font-size:14px;line-height:1.2;text-align:center;white-space:nowrap}
+.pin i{width:26px;height:26px;border-radius:50%;background:var(--acc);border:3px solid var(--bg);box-shadow:0 1px 5px rgb(0 0 0/.3);color:var(--bg);font:600 13px/20px var(--sans)}.pin.hyp i{background:var(--bg);border:3px solid var(--acc);color:var(--acc)}.pin b{font-weight:500;text-shadow:0 0 4px var(--bg),0 0 4px var(--bg),0 0 4px var(--bg)}.pin.nol b{visibility:hidden}.pin.on i{background:var(--ink);border-color:var(--bg);color:var(--bg)}
+#credit{position:absolute;left:500px;bottom:32px;font-size:13px;color:var(--mut);white-space:nowrap}
+
+/* история */
+.story{max-width:660px;margin:auto;font:19px/1.62 var(--serif)}.story h1{font-size:clamp(38px,7vw,64px);text-align:center;margin:0 0 16px;line-height:1.02}.story .sub{text-align:center;color:var(--mut);margin-bottom:72px}
+.story section{margin-top:88px}.story h2{font-size:32px;margin:4px 0 20px;text-align:center}.story .yr{text-align:center;font-style:italic;color:var(--acc)}.story p+p{margin-top:18px}
+.story sup button{font:500 13px var(--sans);color:var(--acc);padding:0 3px;min-width:18px}
+.fig{margin:36px -60px;font:15px/1.4 var(--sans)}.fig figcaption{margin-top:12px;color:var(--mut);text-align:center;font:italic 16px/1.4 var(--serif)}
+.chain{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.chain div{background:var(--igor);padding:12px 8px;border-radius:8px;text-align:center}.chain b{display:block;font:500 16px/1.2 var(--serif)}.chain div:first-child{background:none;border:1.5px dashed var(--mut)}
+.bars{display:grid;gap:8px}.bars div{display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;gap:12px}.bars i{display:block;height:28px;border-radius:0 6px 6px 0;background:var(--igor);font:500 14px/28px var(--sans);padding-left:8px;min-width:32px;color:var(--ink)}
+.cols{display:flex;align-items:end;gap:6px;height:170px}.cols div{flex:1;display:grid;justify-items:stretch;text-align:center;font-size:14px;gap:4px}.cols i{display:block;background:var(--igor);border-radius:6px 6px 0 0}.cols span{color:var(--mut);font-size:13px}
+.plate{display:block;margin:auto;width:min(300px,76vw)}
+.ask{list-style:none;padding:0;margin:0;font:16px/1.5 var(--sans)}.ask li{border-top:1px solid var(--line);padding:14px 0}.ask b{font:500 18px var(--serif);display:block}
+
+/* панель */
+#panel{position:fixed;z-index:30;right:12px;top:12px;bottom:12px;width:min(440px,calc(100vw - 24px));background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 60px rgb(0 0 0/.2);overflow:auto;padding:22px 24px 32px;animation:in .22s ease-out}
+@keyframes in{from{transform:translateX(24px);opacity:.3}}
+.x{position:sticky;top:0;float:right;z-index:2;width:44px;height:44px;margin:-10px -12px 0 8px;border-radius:12px;display:grid;place-items:center;background:var(--card)}.x:hover{background:var(--soft)}
+#panel header{display:flex;gap:16px;align-items:center}#panel header .av{width:68px;height:68px;font-size:24px}#panel h2{font-size:27px}#panel header p{color:var(--mut);font-size:15px;margin-top:4px}
+#panel h3{font-size:21px;margin:28px 0 10px}#panel .bio p+p{margin-top:12px}.st{display:inline-flex;align-items:center;gap:7px;font-size:14px;color:var(--mut);margin:16px 0 14px}.st::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--acc)}.st.say::before{background:#d9a21b}.st.hyp::before,.st.gap::before{background:none;border:2px solid var(--mut)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:11px;background:var(--ink);color:var(--bg);font-weight:500;text-decoration:none}.btn.l{background:var(--soft);color:var(--ink)}.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.rel{display:flex;gap:12px;align-items:center;width:100%;padding:9px 8px;border-radius:10px}.rel:hover{background:var(--soft)}.rel .av{width:38px;height:38px;font-size:15px}.rel small{display:block;color:var(--mut);font-size:14px;line-height:1.3}
+#panel ul.q{margin:0;padding-left:20px}#panel ul.q li{margin:5px 0}
+.dl{display:block;width:100%;padding:12px 14px;border-radius:8px;margin-bottom:8px;background:var(--soft)}.dl:hover{background:var(--line)}.dl b{font:500 17px/1.25 var(--serif);display:block}.dl small{color:var(--mut);font-size:14px}
+
+/* просмотр */
+#viewer{position:fixed;inset:0;z-index:40;background:#141714;color:#eef2ec;display:grid;grid-template-columns:minmax(0,1fr) 380px;color-scheme:dark}
+#viewer .pic{position:relative;display:grid;place-items:center;padding:72px 64px;overflow:auto}
+.paper{width:min(560px,100%);background:#efe5ca;color:#2a2418;padding:clamp(28px,5vw,56px);box-shadow:0 30px 80px rgb(0 0 0/.6)}.paper.web{background:#fff;color:#18201b}.paper.say{background:#dcebd3;color:#18201b}
+.paper time{font-size:15px;opacity:.75}.paper q{display:block;quotes:none;font:italic clamp(20px,2.6vw,27px)/1.45 var(--serif);margin:20px 0 28px}.paper small{font-size:14px;opacity:.8;display:block}
+#viewer .pic img{max-width:100%;max-height:calc(100vh - 150px);object-fit:contain;cursor:zoom-in}#viewer .pic img.big{max-width:none;max-height:none;cursor:zoom-out}
+#viewer aside{background:#1e231f;padding:76px 26px 32px;overflow:auto}#viewer aside h2{font-size:28px;margin:6px 0 14px}#viewer aside p{color:#c9d2ca}#viewer aside h3{font:500 15px var(--sans);margin:24px 0 8px;color:#a3aea6;letter-spacing:0}
+#viewer .chip{background:#2c342e;color:#eef2ec}#viewer .btn{background:#eef2ec;color:#141714}#viewer .btn.l{background:#2c342e;color:#eef2ec}
+#viewer .ar{position:absolute;top:50%;width:48px;height:48px;border-radius:50%;background:#2c342e;display:grid;place-items:center}#viewer .ar.p{left:12px}#viewer .ar.n{right:12px}
+#viewer .top{position:fixed;z-index:2;right:16px;top:14px;display:flex;gap:8px}#viewer .top button{width:46px;height:46px;border-radius:12px;background:#2c342e;display:grid;place-items:center}#cnt{position:fixed;left:24px;top:24px;font-size:15px;color:#a3aea6;font-variant-numeric:tabular-nums}
+
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);padding:24px;width:min(520px,calc(100vw - 24px));max-height:calc(100vh - 24px);box-shadow:0 30px 80px rgb(0 0 0/.3)}dialog::backdrop{background:rgb(10 14 11/.45)}
+dialog h2{font-size:27px;margin-bottom:16px}label{display:block;font-size:15px;font-weight:500;margin-top:14px}label input,label select,label textarea,#q{display:block;width:100%;min-height:46px;margin-top:5px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-weight:400;font-size:16px}
+#msg{margin-top:14px;font-size:15px;color:var(--mut)}#res{margin-top:12px;max-height:55vh;overflow:auto}#seek{margin-top:12vh}#seek .x{position:absolute;right:14px;top:8px;margin:0;background:none}#q{margin-top:12px}
+svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+@media(max-width:760px){
+#nav{left:8px;right:8px;bottom:8px;justify-content:space-between}#nav{gap:0;padding:4px 2px}#nav button{padding:0 clamp(4px,1.7vw,9px);font-size:clamp(13px,3.6vw,14px);flex:1 0 auto;text-align:center}#brand{left:8px;top:8px}#tools{right:8px;top:8px}#mode{top:auto;left:8px;transform:none;bottom:66px}#ctl{right:8px;bottom:66px}#ctl span{display:none}#hint{left:16px;top:70px;right:16px;max-width:none}#hint h1{font-size:28px}#hint p{font-size:14px}
+.page{padding-top:80px;padding-bottom:140px}.ev{grid-template-columns:78px 24px minmax(0,1fr)}.ev>time{font-size:20px}.ev.long>time{font-size:14px;line-height:1.25;padding-top:7px}.ev h3{font-size:20px}
+.idx button{grid-template-columns:1fr;gap:2px}.fig{margin-inline:0}.chain{grid-template-columns:repeat(3,minmax(0,1fr))}.bars div{grid-template-columns:1fr;gap:2px}.story{font-size:18px}
+#viewer{display:block;overflow:auto}#viewer .pic{padding:76px 16px 72px;min-height:60vh}#viewer .pic img{max-height:70vh}#viewer aside{padding:26px 20px 60px}#viewer .ar{top:auto;bottom:12px}
+#panel{left:8px;right:8px;top:18vh;bottom:8px;width:auto;padding:18px 18px 28px}@keyframes in{from{transform:translateY(24px);opacity:.3}}}
+@media(max-width:1150px){#credit{display:none}}
+@media(min-width:761px) and (max-width:1240px){#hint p{display:none}#hint h1{font-size:26px}}
+.fade{position:fixed;z-index:10;left:0;right:0;height:84px;pointer-events:none;bottom:0;background:linear-gradient(transparent,var(--bg) 78%)}.fade.t{top:0;bottom:auto;transform:scaleY(-1)}
+body:not(:has(.page.on)) .fade{display:none}
+</style>
+</head>
+<body>
+<main>
+<div class="view stage on" id="tree"><div id="hint"><h1>Борцовы, Лебедевы, Крыловы</h1><p>Бледные поля ждут имён. Борцовы на схеме идут до XVIII века.</p></div><button id="elder" class="btn l" hidden>К XVIII веку</button><div class="world" id="tw"></div></div>
+<div class="view page" id="docs"></div>
+<div class="view page" id="time"></div>
+<div class="view stage" id="map"><canvas></canvas><div id="pins"></div><div id="credit">Карта: Natural Earth. Пустой кружок – связь с семьёй не доказана</div></div>
+<div class="view page" id="story"></div>
+</main>
+<div class="fade t"></div><div class="fade"></div>
+<div class="bar" id="brand"><button data-go="story">Архив Борцовых</button></div>
+<div class="bar" id="mode"></div>
+<div class="bar" id="tools"><button id="find" aria-label="Поиск"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button><button id="add" aria-label="Добавить скан или фото" hidden><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+<nav class="bar" id="nav"><button data-go="tree">Древо</button><button data-go="docs">Документы</button><button data-go="time">Хроника</button><button data-go="map">Места</button><button data-go="story">История</button></nav>
+<div class="bar" id="ctl"><button id="zo" aria-label="Отдалить">–</button><span id="zv">100%</span><button id="zi" aria-label="Приблизить">+</button><button id="zf" aria-label="Показать целиком"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+<aside id="panel" hidden aria-label="Карточка"></aside>
+<div id="viewer" role="dialog" aria-label="Просмотр документа" hidden></div>
+<dialog id="seek"><button class="x" id="seek-x" type="button" aria-label="Закрыть поиск"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><label style="margin:0">Люди, документы, места<input id="q" type="text" enterkeyhint="search" autocomplete="off" placeholder="Например, Андриан или Борцы"></label><div id="res"></div></dialog>
+<dialog id="up"><form id="uf"><h2>Добавить в архив</h2>
+<label>Файл: скан, фотография или PDF<input id="u-file" type="file" accept="image/*,application/pdf" required></label>
+<label>Название<input id="u-title" required maxlength="120"></label>
+<label>Дата<input id="u-date" maxlength="60" placeholder="1962 или примерно 1950-е"></label>
+<label>К кому относится<select id="u-person"></select></label>
+<label>Что это<select id="u-kind"><option value="doc">Документ</option><option value="photo">Фотография</option><option value="portrait">Портрет, показать в карточке</option></select></label>
+<label>Что написано на обороте, что известно<textarea id="u-note" rows="3" maxlength="2000"></textarea></label>
+<p id="msg" role="status"></p><div class="row"><button class="btn" id="u-go">Сохранить</button><button class="btn l" type="button" id="u-no">Отмена</button></div></form></dialog>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
