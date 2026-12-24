@@ -2,9 +2,9 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Архив Борцовых</title>
+<meta name="robots" content="noindex,nofollow">
 <meta name="claude:search" content="Интерактивный семейный архив: веерное родословное древо и схема родства, карточки людей, выписки из переписей и сканы документов, хроника, карта мест и история семьи главами. Можно искать, приближать древо и карту, загружать сканы и фотографии. Светлая страница с засечками и четырьмя цветами ветвей.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400&display=swap">
@@ -96,6 +96,7 @@ a{color:var(--acc)}h1,h2,h3{font-family:var(--serif);font-weight:400;line-height
 /* просмотр */
 #viewer{position:fixed;inset:0;z-index:40;background:#141714;color:#eef2ec;display:grid;grid-template-columns:minmax(0,1fr) 380px;color-scheme:dark}
 #viewer .pic{position:relative;display:grid;place-items:center;padding:72px 64px;overflow:auto}
+.scan{margin:0;width:min(900px,100%);display:flex;flex-direction:column;gap:10px}.scan img{width:100%;height:auto;display:block;background:#fff;border-radius:4px;box-shadow:0 30px 80px rgb(0 0 0/.6)}.scan figcaption{font-size:13px;color:#9aa69c;text-align:center}.cite{margin:0 0 14px;padding:12px 14px;border-left:3px solid #7d897f;background:rgb(255 255 255/.05);font-style:italic;font-size:15px;line-height:1.5}.cite cite{display:block;margin-top:8px;font-style:normal;font-size:12px;color:#9aa69c}
 .paper{width:min(560px,100%);background:#efe5ca;color:#2a2418;padding:clamp(28px,5vw,56px);box-shadow:0 30px 80px rgb(0 0 0/.6)}.paper.web{background:#fff;color:#18201b}.paper.say{background:#dcebd3;color:#18201b}
 .paper time{font-size:15px;opacity:.75}.paper q{display:block;quotes:none;font:italic clamp(20px,2.6vw,27px)/1.45 var(--serif);margin:20px 0 28px}.paper small{font-size:14px;opacity:.8;display:block}
 #viewer .pic img{max-width:100%;max-height:calc(100vh - 150px);object-fit:contain;cursor:zoom-in}#viewer .pic img.big{max-width:none;max-height:none;cursor:zoom-out}
