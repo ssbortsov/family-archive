@@ -74,7 +74,7 @@ function scheme() {
     const ky = P[e.c[0]].y - 48;
     for (const k of e.c) { const q = c(k); l += `<path ${e.dash ? 'stroke-dasharray="6 6"' : ''} d="M${sx} ${sy}V${ky}H${q[0]}V${P[k].y}"/>`; }
   }
-  tw.innerHTML = `<div style="position:relative;width:1944px;height:1952px"><svg width="1944" height="1952" style="position:absolute;inset:0" fill="none" stroke="var(--mut)" stroke-width="1.6" aria-hidden="true">${l}</svg>${PEOPLE.filter(p => p.x).map(p => `<button class="pc ${p.b === 'me' ? 'me' : ''} ${p.st === 'gap' || p.st === 'hyp' ? 'gap' : ''}" style="left:${p.x}px;top:${p.y}px;background:var(--${p.b})" data-p="${p.id}">${esc(p.short)}<small>${esc(p.years && p.years.length < 11 ? p.years : p.rel)}</small></button>`).join('')}</div>`;
+  tw.innerHTML = `<div style="position:relative;width:2620px;height:1952px"><svg width="2620" height="1952" style="position:absolute;inset:0" fill="none" stroke="var(--mut)" stroke-width="1.6" aria-hidden="true">${l}</svg>${PEOPLE.filter(p => p.x).map(p => `<button class="pc ${p.b === 'me' ? 'me' : ''} ${p.st === 'gap' || p.st === 'hyp' ? 'gap' : ''}" style="left:${p.x}px;top:${p.y}px;background:var(--${p.b})" data-p="${p.id}">${esc(p.short)}<small>${esc(p.years && p.years.length < 11 ? p.years : p.rel)}</small></button>`).join('')}</div>`;
 }
 function fitT() {
   const f = modes.tree === 'fan', w = innerWidth, h = innerHeight, small = w < 760, top = small ? 175 : 76, bot = small ? 130 : 84;
@@ -188,6 +188,7 @@ function drawStory() {
 <p>Он был старшиной батареи в тяжёлой артиллерии, то есть отвечал за людей и за то, чтобы они были накормлены. В конце апреля 1945 года, в пригородах Берлина, он под огнём привозил еду к орудиям и сам вставал в расчёт. 2 мая, в день падения города, его наградили медалью «За отвагу».${ref('d-berlin')} За всю войну он не был ранен.</p></section>
 <section><p class="yr">Начало XX века</p><h2>Девять детей Анны Абрамовны</h2>
 <p>У Алексея Дмитриевича и Анны Абрамовны родилось девять детей. Выросли четверо: Андриан, Николай, Игорь и Валентина.${ref('d-family')} Имена остальных пяти в семье, может быть, ещё кто-то помнит.</p>
+<p>Дальше их дороги разошлись. Андриан, которого дома звали дядей Андреем, уехал в Москву; у него росли Галина, Наталья и Пётр. Николай пропал в Ленинграде. Игорь остался на Вятке. Валентина вышла за врача Валерия Бусыгина и уехала с ним в Павлодар.</p>
 <div class="chips" style="justify-content:center;margin-top:24px">${['andrian', 'nikolay', 'igor', 'valentina'].map(chip).join('')}</div></section>
 <section><p class="yr">1919–2000</p><h2>Блюда для Кремля</h2>
 <p>Старший, Андриан, ушёл в армию в 1939 году и служил в авиации на Дальнем Востоке. В войну с Японией он заведовал чертёжным бюро и, как пишет начальство, отлично оформлял документы.${ref('d-draft')} Потом стал художником в Москве. Он расписывал сервизы и большие керамические блюда. Часть заказов приходила из Кремля: такие вещи дарили главам государств.${ref('d-mus')} В 1984 году ему присвоили звание заслуженного деятеля искусств РСФСР.${ref('d-zdi')}</p>
@@ -196,12 +197,16 @@ function drawStory() {
 <section><p class="yr">После войны</p><h2>Моряк, который не вернулся</h2>
 <p>Николай уехал учиться в Ленинград, по рассказам – в кораблестроительный институт. Носил морскую форму. После войны он пропал без вести.${ref('d-family')}</p>
 <p>Больше о нём ничего не известно. Если найдётся его студенческое дело, в нём будут год рождения, адрес родителей и причина отчисления.${ref('w-nik')}</p></section>
+<section><p class="yr">Павлодар</p><h2>Белая Холуница</h2>
+<p>В Павлодаре у Валентины и Валерия Бусыгиных, обоих врачей, росли два сына: Вячеслав и Константин. Младший, Константин, погиб ребёнком — несчастный случай на детской площадке. Через какое-то время Валерий ушёл на зимнюю рыбалку и не вернулся. Его не нашли.</p>
+<p>Анна Абрамовна жила тогда у дочери. После этих двух потерь её увезли в Белую Холуницу, за две тысячи километров. Название городка давно живёт в семейных рассказах, и долго было неясно, откуда оно там взялось.</p>
+<div class="chips" style="justify-content:center;margin-top:24px">${['valentina', 'busygin', 'vyacheslav', 'kostya', 'anna'].map(chip).join('')}</div></section>
 <section><p class="yr">1937–2004</p><h2>Две линии</h2>
 <p>Вторая половина семьи начинается в Горьком. Там в 1967 году у Вероники Борисовны Крыловой и Владислава Лебедева родилась Татьяна. Она врач и художница. Отца Вероники звали Борис: это видно по её отчеству.${ref('d-ver')} Мать звали Валентина. Дальше эта линия пока не прослежена.</p>
 <p>У Татьяны и Сергея Игоревича двое детей: Сергей и Кира.</p>
 <div class="chips" style="justify-content:center;margin-top:24px">${['tatiana', 'father', 'sergey', 'kira'].map(chip).join('')}</div></section>
 <section><p class="yr">Дальше</p><h2>О чём спросить родных</h2>
-<ul class="ask">${['alexey', 'anna', 'andrian', 'nikolay', 'rimma', 'veronika', 'vlad', 'valentina', 'petr'].map(i => `<li><b>${esc(P[i].short)}</b>${P[i].ask.map(esc).join('. ')}.</li>`).join('')}</ul></section></article>`;
+<ul class="ask">${['alexey', 'anna', 'andrian', 'nikolay', 'rimma', 'veronika', 'vlad', 'valentina', 'vyacheslav', 'petr'].map(i => `<li><b>${esc(P[i].short)}</b>${P[i].ask.map(esc).join('. ')}.</li>`).join('')}</ul></section></article>`;
 }
 
 /* ---------- панель ---------- */
