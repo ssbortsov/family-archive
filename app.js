@@ -6,6 +6,8 @@ const D = Object.fromEntries(DOCS.map(d => [d.id, d])), PL = Object.fromEntries(
 let SCANS = [], db = null, assets = null, view = 'tree';
 const modes = {tree: 'fan', docs: 'gal', time: 'fam', map: 'vya'};
 const STAT = {src:'Есть источник', say:'Со слов родных', hyp:'Вероятно, но не доказано', gap:'Почти ничего не известно'};
+const PIC = '<svg class="ic pic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 18 5-5 3 3 3-3 5 5"/></svg>';
+const hasScan = d => d.scan ? `<span class="hs" title="Есть скан документа">${PIC}Скан</span>` : '';
 const X = '<svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 const ini = p => p.name.replace(/[^А-ЯЁ]/g, '').slice(0, 2);
 const portrait = id => SCANS.find(s => s.kind === 'portrait' && s.person === id && s.img);
@@ -92,16 +94,16 @@ function focusP(id) {
 /* ---------- документы ---------- */
 const docCard = d => d.t === 'want'
   ? `<button class="doc want" data-d="${d.id}"><small>Ждём скан</small><b>${esc(d.title)}</b><i>${assets ? 'Загрузить' : 'Где искать'}</i></button>`
-  : `<button class="doc ${d.t}" data-d="${d.id}"><time>${esc(d.date)}</time><q>${esc(d.q)}</q><b>${esc(d.title)}</b><small>${esc(d.kind)}</small></button>`;
+  : `<button class="doc ${d.t}${d.scan ? ' sc' : ''}" data-d="${d.id}">${hasScan(d)}<time>${esc(d.date)}</time><q>${esc(d.q)}</q><b>${esc(d.title)}</b><small>${esc(d.kind)}</small></button>`;
 const scanCard = s => `<button class="doc scan" data-s="${esc(s.id)}">${s.img ? `<img src="/_blob/${esc(s.asset)}" alt="" loading="lazy">` : ''}<div><b>${esc(s.title)}</b><small>${esc([s.date, P[s.person]?.short].filter(Boolean).join(', ') || (s.img ? '' : 'PDF'))}</small></div></button>`;
 const openWant = () => DOCS.filter(d => d.t === 'want' && !SCANS.some(s => s.want === d.id));
 const listAll = () => [...SCANS.map(s => ({s})), ...DOCS.filter(d => d.t !== 'want').map(d => ({d})), ...openWant().map(d => ({d}))];
 function drawDocs() {
   const n = DOCS.filter(d => d.t !== 'want').length;
-  const head = `<div class="lead"><h1>Документы</h1><p>${n} выписок из переписей, донесений и публикаций${SCANS.length ? `, сканов: ${SCANS.length}` : ''}. Текст старых записей приведён по расшифровкам; пунктиром отмечено то, что ещё нужно найти.</p></div>`;
+  const head = `<div class="lead"><h1>Документы</h1><p>${n} выписок из переписей, донесений и публикаций${SCANS.length ? `, загружено сканов: ${SCANS.length}` : ''}. У ${DOCS.filter(d => d.scan).length} из них есть снимок оригинала, они помечены значком ${PIC.replace('class="ic pic"','class="ic pic inl"')}. Текст старых записей приведён по расшифровкам; пунктиром отмечено то, что ещё нужно найти.</p></div>`;
   const body = modes.docs === 'gal'
     ? `<div class="grid">${SCANS.map(scanCard).join('')}${[...DOCS.filter(d => d.t === 'war'), ...openWant(), ...DOCS.filter(d => d.t === 'say' || d.t === 'web'), ...DOCS.filter(d => d.t === 'old')].map(docCard).join('')}</div>`
-    : `<div class="idx">${listAll().map(o => o.s ? `<button data-s="${esc(o.s.id)}"><span>${esc(o.s.date || 'без даты')}</span><b>${esc(o.s.title)}</b><span>Скан</span></button>` : `<button data-d="${o.d.id}"><span>${esc(o.d.date || 'не найден')}</span><b>${esc(o.d.title)}</b><span>${esc(o.d.kind || 'Ждём скан')}</span></button>`).join('')}</div>`;
+    : `<div class="idx">${listAll().map(o => o.s ? `<button data-s="${esc(o.s.id)}"><span>${esc(o.s.date || 'без даты')}</span><b>${esc(o.s.title)}</b><span>Скан</span></button>` : `<button data-d="${o.d.id}"><span>${esc(o.d.date || 'не найден')}</span><b>${esc(o.d.title)}</b><span>${o.d.scan ? PIC : ''}${esc(o.d.kind || 'Ждём скан')}</span></button>`).join('')}</div>`;
   $('#docs').innerHTML = `<div class="wrap">${head}${body}</div>`;
 }
 
@@ -133,7 +135,7 @@ function drawTime() {
   const f = modes.time, ev = EVENTS.filter(e => f === 'all' || e.line === f); let prev = 0;
   $('#time').innerHTML = `<div class="lead" style="max-width:860px;margin-inline:auto"><h1>${f === 'old' ? 'Борцовы на Вятке' : f === 'all' ? 'С 1592 года' : 'Хроника семьи'}</h1><p>${f === 'fam' ? 'События, которые относятся к родным Сергея и Киры.' : 'Однофамильцы из вятских переписей. Родство с семьёй не доказано: это пустые кружки.'}</p></div>` + ev.map(e => {
     const gap = prev && e.y - prev > 60 ? `<div class="jump">${Math.round(e.y - prev)} лет без найденных записей</div>` : ''; prev = e.y;
-    return `${gap}<article class="ev ${e.line} ${e.date.length > 6 ? 'long' : ''}"><time>${esc(e.date)}</time><i></i><div><h3>${esc(e.title)}</h3><p>${esc(e.text)}</p><div class="chips">${(e.people || []).map(chip).join('')}${e.doc ? `<button class="chip d" data-d="${e.doc}">Документ</button>` : ''}</div></div></article>`;
+    return `${gap}<article class="ev ${e.line} ${e.date.length > 6 ? 'long' : ''}"><time>${esc(e.date)}</time><i></i><div><h3>${esc(e.title)}</h3><p>${esc(e.text)}</p><div class="chips">${(e.people || []).map(chip).join('')}${e.doc ? `<button class="chip d" data-d="${e.doc}">${D[e.doc]?.scan ? PIC + 'Скан' : 'Документ'}</button>` : ''}</div></div></article>`;
   }).join('');
 }
 
@@ -222,7 +224,7 @@ const rel = (p, r) => `<button class="rel" data-p="${p.id}">${av(p)}<span>${esc(
 function person(id) {
   const p = P[id], kids = PEOPLE.filter(c => c.dad === id || c.mum === id), sib = PEOPLE.filter(c => c.id !== id && ((p.dad && c.dad === p.dad) || (p.mum && c.mum === p.mum)));
   const fam = [p.dad && rel(P[p.dad], 'отец'), p.mum && rel(P[p.mum], 'мать'), p.sp && rel(P[p.sp], 'пара'), ...sib.map(c => rel(c, /а$|я$|вна/.test(c.short.split(' ')[0]) ? 'сестра' : 'брат')), ...kids.map(c => rel(c, /а$|я$|вна/.test(c.short.split(' ')[0]) ? 'дочь' : 'сын'))].filter(Boolean).join('');
-  const docs = SCANS.filter(s => s.person === id).map(s => `<button class="dl" data-s="${esc(s.id)}"><b>${esc(s.title)}</b><small>Скан${s.date ? ', ' + esc(s.date) : ''}</small></button>`).join('') + (p.docs || []).map(i => `<button class="dl" data-d="${i}"><b>${esc(D[i].title)}</b><small>${esc(D[i].kind)}, ${esc(D[i].date)}</small></button>`).join('') + openWant().filter(d => d.people.includes(id)).map(d => `<button class="dl" data-d="${d.id}" style="background:none;border:1.5px dashed var(--mut)"><b>${esc(d.title)}</b><small>Нужно найти</small></button>`).join('');
+  const docs = SCANS.filter(s => s.person === id).map(s => `<button class="dl" data-s="${esc(s.id)}"><b>${esc(s.title)}</b><small>Скан${s.date ? ', ' + esc(s.date) : ''}</small></button>`).join('') + (p.docs || []).map(i => `<button class="dl" data-d="${i}"><b>${esc(D[i].title)}</b><small>${D[i].scan ? hasScan(D[i]) : ''}${esc(D[i].kind)}, ${esc(D[i].date)}</small></button>`).join('') + openWant().filter(d => d.people.includes(id)).map(d => `<button class="dl" data-d="${d.id}" style="background:none;border:1.5px dashed var(--mut)"><b>${esc(d.title)}</b><small>Нужно найти</small></button>`).join('');
   openPanel(`<header>${av(p)}<div><h2>${esc(p.name)}</h2><p>${esc([p.rel, p.years].filter(Boolean).join(', '))}</p></div></header><span class="st ${p.st}">${STAT[p.st]}</span><div class="bio">${p.bio.split('\n').map(t => `<p>${esc(t)}</p>`).join('')}</div><div class="row">${p.x ? `<button class="btn" data-f="${id}">Показать на схеме</button>` : ''}${assets ? `<button class="btn l" data-upp="${id}">Добавить фото</button>` : ''}</div>${p.ask ? `<h3>Что узнать</h3><ul class="q">${p.ask.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}${fam ? `<h3>Семья</h3>${fam}` : ''}${docs ? `<h3>Документы</h3>${docs}` : ''}`);
 }
 function empty(n) {
@@ -240,7 +242,7 @@ function find() {
   const q = $('#q').value.trim().toLowerCase().replace(/ё/g, 'е'), ok = (...t) => t.join(' ').toLowerCase().replace(/ё/g, 'е').includes(q);
   const nm = p => p.name.toLowerCase().replace(/ё/g, 'е').startsWith(q) ? 2 : p.name.toLowerCase().replace(/ё/g, 'е').includes(q) ? 1 : 0;
   const pp = PEOPLE.filter(p => ok(p.name, p.rel, p.bio, p.years)).sort((a, b) => q ? nm(b) - nm(a) : 0).slice(0, q ? 20 : 6), dd = q ? DOCS.filter(d => ok(d.title, d.q || '', d.note, d.date || '')) : [], ss = q ? SCANS.filter(s => ok(s.title, s.note, s.date)) : [], ll = q ? PLACES.filter(p => ok(p.name, p.text, p.sub)) : [];
-  $('#res').innerHTML = pp.map(p => rel(p, esc(p.rel))).join('') + ss.map(s => `<button class="dl" data-s="${esc(s.id)}"><b>${esc(s.title)}</b><small>Скан</small></button>`).join('') + dd.map(d => `<button class="dl" data-d="${d.id}"><b>${esc(d.title)}</b><small>${esc(d.date || 'нужно найти')}</small></button>`).join('') + ll.map(p => `<button class="dl" data-pl="${p.id}"><b>${esc(p.name)}</b><small>Место</small></button>`).join('') || '<p>Ничего не нашлось. Попробуйте имя, год или название места.</p>';
+  $('#res').innerHTML = pp.map(p => rel(p, esc(p.rel))).join('') + ss.map(s => `<button class="dl" data-s="${esc(s.id)}"><b>${esc(s.title)}</b><small>Скан</small></button>`).join('') + dd.map(d => `<button class="dl" data-d="${d.id}"><b>${esc(d.title)}</b><small>${hasScan(d)}${esc(d.date || 'нужно найти')}</small></button>`).join('') + ll.map(p => `<button class="dl" data-pl="${p.id}"><b>${esc(p.name)}</b><small>Место</small></button>`).join('') || '<p>Ничего не нашлось. Попробуйте имя, год или название места.</p>';
 }
 const openFind = () => { $('#q').value = ''; find(); $('#seek').showModal(); };
 
