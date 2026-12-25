@@ -45,7 +45,9 @@ const PEOPLE = [
   {id:'tatiana', n:3, name:'Татьяна Владиславовна Крылова', short:'Татьяна Владиславовна', gen:'Татьяны', rel:'мать', years:'1967', b:'kry', x:2108, y:1600, st:'src', dad:'vlad', mum:'veronika', sp:'father',
     bio:'Художница, врач по первой профессии. Родилась в Горьком, нынешнем Нижнем Новгороде. В 2001–2003 годах училась в «Свободных мастерских» Московского музея современного искусства, затем в школе Геннадия Зубкова. Живёт и работает в Германии.\nФамилия у неё отцовская: её отец – Владислав Крылов. Мать, Вероника Борисовна, носила фамилию Лебедева.', docs:[]},
   {id:'svetlana', name:'Светлана Игоревна', short:'Светлана', gen:'Светланы', rel:'тётя', years:'', b:'igor', x:1482, y:1600, st:'say', dad:'igor', mum:'rimma',
-    bio:'Сестра отца, дочь Игоря Алексеевича и Риммы Алексеевны.', docs:['d-family']},
+    bio:'Сестра отца, дочь Игоря Алексеевича и Риммы Алексеевны. Её дочь – Наталья Гурина, 1998 года рождения.', docs:['d-family']},
+  {id:'natashag', name:'Наталья Гурина', short:'Наталья Гурина', gen:'Натальи', rel:'двоюродная сестра', years:'1998', b:'igor', x:1482, y:1792, st:'say', mum:'svetlana',
+    bio:'Дочь тёти Светланы, двоюродная сестра Сергея. Родилась 28 декабря 1998 года.', docs:['d-family']},
   {id:'igor', n:4, name:'Игорь Алексеевич Борцов', short:'Игорь Алексеевич', gen:'Игоря', rel:'дед', years:'', b:'igor', x:1482, y:1408, st:'say', dad:'alexey', mum:'anna', sp:'rimma',
     bio:'Один из четырёх детей Анны Абрамовны, доживших до взрослых лет. Брат художника Андриана, Николая и Валентины.\nСын Игоря, Сергей, родился в 1962 году в Кировской области.', docs:['d-family','d-art'], ask:['Год и место рождения','Где похоронен']},
   {id:'rimma', n:5, name:'Римма Алексеевна', short:'Римма Алексеевна', gen:'Риммы', rel:'бабушка', years:'', b:'rimma', x:1710, y:1408, st:'say', dad:'alexeyr', sp:'igor',
@@ -118,7 +120,7 @@ const EDGES = [ // линии схемы: пары и дети
   {p:['savva'], c:['isaak']}, {p:['isaak'], c:['aristarkh']}, {p:['isaak','annav'], c:[]}, {p:['aristarkh','mokeevna'], c:['georgy']}, {p:['georgy','evdokia'], c:['petrg'], dash:1},
   {p:['petrg','glikeria'], c:['dmitry']}, {p:['lapin'], c:['anastasia']}, {p:['dmitry','anastasia'], c:['alexey']}, {p:['abram'], c:['anna']}, {p:['alexey','anna'], c:['andrian','nikolay','valentina','igor']},
   {p:['alexeyr'], c:['rimma']}, {p:['krylovf'], c:['vlad']}, {p:['lebedevb','valentinak'], c:['veronika']},
-  {p:['valentina','busygin'], c:['vyacheslav','kostya']}, {p:['andrian'], c:['galya','natasha','petr']}, {p:['natasha','kokorin'], c:[]}, {p:['igor','rimma'], c:['svetlana','father']},
+  {p:['valentina','busygin'], c:['vyacheslav','kostya']}, {p:['andrian'], c:['galya','natasha','petr']}, {p:['natasha','kokorin'], c:[]}, {p:['igor','rimma'], c:['svetlana','father']}, {p:['svetlana'], c:['natashag']},
   {p:['vlad','veronika'], c:['tatiana']}, {p:['father','tatiana'], c:['sergey','kira']}
 ];
 
