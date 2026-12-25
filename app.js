@@ -33,7 +33,18 @@ function stage(el, on) {
 
 /* ---------- древо ---------- */
 const T = {x: 0, y: 0, k: 1, base: 1}, tw = $('#tw');
-const putT = () => { tw.style.transform = `translate(${T.x}px,${T.y}px) scale(${T.k})`; $('#zv').textContent = Math.round(T.k * 100) + '%'; if (modes.tree === 'fan') for (const e of tw.querySelectorAll('[data-m]')) e.style.opacity = Math.min(1, Math.max(0, (T.k - +e.dataset.m) / (+e.dataset.m * .25))); };
+const putT = () => { tw.style.transform = `translate(${T.x}px,${T.y}px) scale(${T.k})`; $('#zv').textContent = Math.round(T.k * 100) + '%'; if (modes.tree === 'fan') fanText(); };
+let lastK = 0;
+function fanText() {
+  if (T.k === lastK && tw.dataset.k) return; lastK = T.k; tw.dataset.k = 1;
+  const CAP = innerWidth < 760 ? 19 : 22, h = $('#hint'); if (h) h.style.opacity = T.k > 1.15 ? 0 : 1;
+  for (const e of tw.querySelectorAll('#fan [data-fs]')) {
+    const fs = +e.dataset.fs, k = Math.min(1, CAP / (fs * T.k));
+    if (e.dataset.tr) e.setAttribute('transform', k < 1 ? `${e.dataset.tr} scale(${k.toFixed(4)})` : e.dataset.tr);
+    else { e.setAttribute('font-size', (fs * k).toFixed(2)); const pa = document.getElementById(e.dataset.arc); if (pa) { const rr = +e.dataset.mid + +e.dataset.off * k, a = +e.dataset.a, b = +e.dataset.b, pt = t => `${(rr * Math.cos(t)).toFixed(2)} ${(rr * Math.sin(t)).toFixed(2)}`; pa.setAttribute('d', `M${pt(a)}A${rr} ${rr} 0 0 1 ${pt(b)}`); } }
+    if (e.dataset.m) e.style.opacity = Math.min(1, Math.max(0, (T.k - +e.dataset.m) / (+e.dataset.m * .25)));
+  }
+}
 const zoomT = (f, x, y) => { const k = Math.min(modes.tree === 'fan' ? 16 : 4, Math.max(.2, T.k * f)); T.x = x - (x - T.x) * k / T.k; T.y = y - (y - T.y) * k / T.k; T.k = k; putT(); };
 stage($('#tree'), {pan: (x, y) => { T.x += x; T.y += y; putT(); }, zoom: zoomT});
 const R = [96, 214, 332, 464, 590, 712, 792, 864, 930, 990], GMAX = 9, FS = [0, 0, 0, 0, 15, 12.5, 8.5, 5.6, 3.6, 2.4];
@@ -41,6 +52,7 @@ const col = n => n < 4 ? null : ['igor', 'rimma', 'leb', 'kry'][(n >> (Math.floo
 const genOf = n => byN[n] ? byN[n].gen : (n % 2 ? 'матери ' : 'отца ') + genOf(n >> 1);
 const slot = n => (n % 2 ? 'Мать ' : 'Отец ') + genOf(n >> 1);
 function fan() {
+  delete tw.dataset.k;
   const at = (r, a) => [r * Math.cos(a), r * Math.sin(a)].map(v => v.toFixed(2)).join(' ');
   let s = '', defs = '';
   for (let g = GMAX; g > 0; g--) for (let i = 0; i < 2 ** g; i++) {
@@ -52,7 +64,7 @@ function fan() {
     const d = `M${at(r0, a)}L${at(r1, a)}A${r1} ${r1} 0 0 1 ${at(r1, b)}L${at(r0, b)}A${r0} ${r0} 0 0 0 ${at(r0, a)}Z`;
     let t = '';
     const arc = (r, id) => defs += `<path id="${id}" d="M${at(r, a)}A${r} ${r} 0 0 1 ${at(r, b)}"/>`;
-    const line = (txt, r, size, cl = '') => { const id = `a${n}-${r}`; arc(r, id); return `<text ${cl ? `class="${cl}"` : ''} font-size="${size}" text-anchor="middle"><textPath href="#${id}" startOffset="50%">${esc(txt)}</textPath></text>`; };
+    const line = (txt, r, size, cl = '') => { const id = `a${n}-${r}`, mid = (r0 + r1) / 2; arc(r, id); return `<text ${cl ? `class="${cl}"` : ''} data-fs="${size}" data-arc="${id}" data-mid="${mid}" data-off="${r - mid}" data-a="${a}" data-b="${b}" font-size="${size}" text-anchor="middle"><textPath href="#${id}" startOffset="50%">${esc(txt)}</textPath></text>`; };
     if (g < 4) {
       if (p) { const [f, ...rest] = p.short.split(' '), m = (r0 + r1) / 2, z = [0, 25, 20, 18][g]; const sub = p.years || ''; t = rest.length ? line(f, m + (sub ? 20 : 8), z) + line(rest.join(' '), m - z + (sub ? 16 : 4), z * .86) : line(f, m + (sub ? 6 : -4), z); if (sub) t += line(sub, m - (rest.length ? 34 : 20), 14, 's'); }
       else t = line('?', (r0 + r1) / 2 - 6, 22, 's');
@@ -60,7 +72,7 @@ function fan() {
       const m = (a + b) / 2, left = m < Math.PI * 1.5, deg = m * 180 / Math.PI + (left ? 180 : 0);
       const ls = p ? (deep ? [p.short, ...(p.years ? [p.years] : [])] : p.short.split(' ')) : deep ? [] : ['?'];
       const fs = g === 4 && !p ? 17 : g === 5 && !p ? 13 : FS[g], lh = fs * 1.18, mz = g < 5 ? 0 : (g === 5 ? 6 : 7.5) / fs;
-      t = ls.length ? `<text ${p ? '' : 'class="s"'} ${mz ? `data-m="${mz.toFixed(2)}"` : ''} font-size="${fs}" text-anchor="middle" dominant-baseline="central" transform="translate(${at((r0 + r1) / 2, m)}) rotate(${deg})">${ls.map((q, j) => `<tspan ${deep && j ? 'class="s"' : ''} x="0" y="${(j - (ls.length - 1) / 2) * lh}">${esc(q)}</tspan>`).join('')}</text>` : '';
+      t = ls.length ? `<text ${p ? '' : 'class="s"'} ${mz ? `data-m="${mz.toFixed(2)}"` : ''} data-fs="${fs}" data-tr="translate(${at((r0 + r1) / 2, m)}) rotate(${deg.toFixed(2)})" font-size="${fs}" text-anchor="middle" dominant-baseline="central" transform="translate(${at((r0 + r1) / 2, m)}) rotate(${deg.toFixed(2)})">${ls.map((q, j) => `<tspan ${deep && j ? 'class="s"' : ''} x="0" y="${(j - (ls.length - 1) / 2) * lh}">${esc(q)}</tspan>`).join('')}</text>` : '';
     }
     const name = p ? p.name + ', ' + p.rel : slot(n) + ', неизвестно';
     s += `<g class="seg" ${deep && !p ? '' : 'tabindex="0" '}role="button" aria-label="${esc(name)}" ${p ? `data-p="${p.id}"` : `data-n="${n}"`}><path d="${d}" fill="color-mix(in oklab,${c} ${dim}%,var(--bg))" ${deep ? `stroke-width="${g > 7 ? .5 : g > 6 ? .9 : 1.5}"` : ''}/>${t}<title>${esc(name)}</title></g>`;
