@@ -35,9 +35,9 @@ a{color:var(--acc)}h1,h2,h3{font-family:var(--serif);font-weight:400;line-height
 .wrap{max-width:1160px;margin:auto}
 
 /* веер */
-#fan .seg{cursor:pointer}#fan .seg path{stroke:var(--bg);stroke-width:2.5;transition:filter .15s}#fan .seg:hover path:first-child{filter:brightness(1.06) saturate(1.2)}#fan .seg:focus{outline:none}#fan .seg:focus-visible path:first-child{stroke:var(--ink)}
+#fan path.bg{stroke:var(--bg);pointer-events:none}#fan [data-m]{transition:opacity .2s}#fan .seg{cursor:pointer}#fan .seg path{stroke:var(--bg);stroke-width:2.5;transition:filter .15s}#fan .seg:hover path:first-child{filter:brightness(1.06) saturate(1.2)}#fan .seg:focus{outline:none}#fan .seg:focus-visible path:first-child{stroke:var(--ink)}
 #fan text{font-family:var(--serif);fill:var(--ink);pointer-events:none}#fan .s{font-family:var(--sans);fill:var(--ink);opacity:.72}
-#hint{position:absolute;left:16px;top:84px;max-width:270px;font-size:15px;line-height:1.45;color:var(--mut);pointer-events:none}
+#hint{position:absolute;left:16px;top:84px;max-width:270px;font-size:15px;line-height:1.45;color:var(--mut);pointer-events:none}#hint{z-index:3}#hint p{text-shadow:0 0 6px var(--bg),0 0 12px var(--bg),0 0 2px var(--bg)}#hint h1{text-shadow:0 0 10px var(--bg),0 0 3px var(--bg)}
 #hint h1{font-size:34px;color:var(--ink);margin-bottom:8px;line-height:1.05}
 
 /* схема */
@@ -124,7 +124,7 @@ body:not(:has(.page.on)) .fade{display:none}
 </head>
 <body>
 <main>
-<div class="view stage on" id="tree"><div id="hint"><h1>Борцовы, Лебедевы, Крыловы</h1><p>Бледные поля ждут имён. Слева от веера — прямая линия Борцовых до XVIII века.</p></div><button id="elder" class="btn l" hidden>К XVIII веку</button><div class="world" id="tw"></div></div>
+<div class="view stage on" id="tree"><div id="hint"><h1>Борцовы, Лебедевы, Крыловы</h1><p>Приближайте веер — в дальних кольцах проступят Борцовы до XVIII века.</p></div><button id="elder" class="btn l" hidden>К XVIII веку</button><div class="world" id="tw"></div></div>
 <div class="view page" id="docs"></div>
 <div class="view page" id="time"></div>
 <div class="view stage" id="map"><canvas></canvas><div id="pins"></div><div id="credit">Карта: Natural Earth. Пустой кружок – связь с семьёй не доказана</div></div>

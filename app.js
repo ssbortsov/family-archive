@@ -33,20 +33,22 @@ function stage(el, on) {
 
 /* ---------- древо ---------- */
 const T = {x: 0, y: 0, k: 1, base: 1}, tw = $('#tw');
-const putT = () => { tw.style.transform = `translate(${T.x}px,${T.y}px) scale(${T.k})`; $('#zv').textContent = Math.round(T.k * 100) + '%'; };
-const zoomT = (f, x, y) => { const k = Math.min(4, Math.max(.2, T.k * f)); T.x = x - (x - T.x) * k / T.k; T.y = y - (y - T.y) * k / T.k; T.k = k; putT(); };
+const putT = () => { tw.style.transform = `translate(${T.x}px,${T.y}px) scale(${T.k})`; $('#zv').textContent = Math.round(T.k * 100) + '%'; if (modes.tree === 'fan') for (const e of tw.querySelectorAll('[data-m]')) e.style.opacity = Math.min(1, Math.max(0, (T.k - +e.dataset.m) / (+e.dataset.m * .25))); };
+const zoomT = (f, x, y) => { const k = Math.min(modes.tree === 'fan' ? 16 : 4, Math.max(.2, T.k * f)); T.x = x - (x - T.x) * k / T.k; T.y = y - (y - T.y) * k / T.k; T.k = k; putT(); };
 stage($('#tree'), {pan: (x, y) => { T.x += x; T.y += y; putT(); }, zoom: zoomT});
-const R = [96, 214, 332, 464, 590, 712];
+const R = [96, 214, 332, 464, 590, 712, 792, 864, 930, 990], GMAX = 9, FS = [0, 0, 0, 0, 15, 12.5, 8.5, 5.6, 3.6, 2.4];
 const col = n => n < 4 ? null : ['igor', 'rimma', 'leb', 'kry'][(n >> (Math.floor(Math.log2(n)) - 2)) - 4];
 const genOf = n => byN[n] ? byN[n].gen : (n % 2 ? 'матери ' : 'отца ') + genOf(n >> 1);
 const slot = n => (n % 2 ? 'Мать ' : 'Отец ') + genOf(n >> 1);
 function fan() {
   const at = (r, a) => [r * Math.cos(a), r * Math.sin(a)].map(v => v.toFixed(2)).join(' ');
   let s = '', defs = '';
-  for (let g = 5; g > 0; g--) for (let i = 0; i < 2 ** g; i++) {
-    const n = 2 ** g + i, p = byN[n], w = Math.PI / 2 ** g, a = Math.PI + w * i, b = a + w, r0 = R[g - 1], r1 = R[g];
+  for (let g = GMAX; g > 0; g--) for (let i = 0; i < 2 ** g; i++) {
+    const n = 2 ** g + i, p = byN[n], deep = g > 5;
+    if (deep && !p && g > 6) { const w = Math.PI / 2 ** g, a = Math.PI + w * i, b = a + w, r0 = R[g - 1], r1 = R[g]; s += `<path class="bg" d="M${at(r0, a)}L${at(r1, a)}A${r1} ${r1} 0 0 1 ${at(r1, b)}L${at(r0, b)}A${r0} ${r0} 0 0 0 ${at(r0, a)}Z" fill="color-mix(in oklab,var(--${col(n)}) 14%,var(--bg))" stroke-width="${g > 7 ? .35 : .6}"/>`; continue; }
+    const w = Math.PI / 2 ** g, a = Math.PI + w * i, b = a + w, r0 = R[g - 1], r1 = R[g];
     const c = g === 1 ? (i ? 'color-mix(in oklab,var(--leb),var(--kry))' : 'color-mix(in oklab,var(--igor),var(--rimma))') : `var(--${col(n)})`;
-    const dim = !p ? 26 : p.st === 'gap' ? 60 : 100;
+    const dim = !p ? (deep ? 16 : 26) : p.st === 'gap' ? 60 : p.st === 'hyp' && deep ? 78 : 100;
     const d = `M${at(r0, a)}L${at(r1, a)}A${r1} ${r1} 0 0 1 ${at(r1, b)}L${at(r0, b)}A${r0} ${r0} 0 0 0 ${at(r0, a)}Z`;
     let t = '';
     const arc = (r, id) => defs += `<path id="${id}" d="M${at(r, a)}A${r} ${r} 0 0 1 ${at(r, b)}"/>`;
@@ -56,21 +58,15 @@ function fan() {
       else t = line('?', (r0 + r1) / 2 - 6, 22, 's');
     } else {
       const m = (a + b) / 2, left = m < Math.PI * 1.5, deg = m * 180 / Math.PI + (left ? 180 : 0);
-const ls = p ? p.short.split(' ') : ['?'];
-      const fs = g === 4 ? (p ? 15 : 17) : (p ? 12.5 : 13), lh = g === 4 ? 18 : 14.5;
-      t = `<text ${p ? '' : 'class="s"'} font-size="${fs}" text-anchor="middle" dominant-baseline="central" transform="translate(${at((r0 + r1) / 2, m)}) rotate(${deg})">${ls.map((q, j) => `<tspan x="0" y="${(j - (ls.length - 1) / 2) * lh}">${esc(q)}</tspan>`).join('')}</text>`;
+      const ls = p ? (deep ? [p.short, ...(p.years ? [p.years] : [])] : p.short.split(' ')) : deep ? [] : ['?'];
+      const fs = g === 4 && !p ? 17 : g === 5 && !p ? 13 : FS[g], lh = fs * 1.18, mz = g < 5 ? 0 : (g === 5 ? 6 : 7.5) / fs;
+      t = ls.length ? `<text ${p ? '' : 'class="s"'} ${mz ? `data-m="${mz.toFixed(2)}"` : ''} font-size="${fs}" text-anchor="middle" dominant-baseline="central" transform="translate(${at((r0 + r1) / 2, m)}) rotate(${deg})">${ls.map((q, j) => `<tspan ${deep && j ? 'class="s"' : ''} x="0" y="${(j - (ls.length - 1) / 2) * lh}">${esc(q)}</tspan>`).join('')}</text>` : '';
     }
     const name = p ? p.name + ', ' + p.rel : slot(n) + ', неизвестно';
-    s += `<g class="seg" tabindex="0" role="button" aria-label="${esc(name)}" ${p ? `data-p="${p.id}"` : `data-n="${n}"`}><path d="${d}" fill="color-mix(in oklab,${c} ${dim}%,var(--bg))"/>${t}<title>${esc(name)}</title></g>`;
+    s += `<g class="seg" ${deep && !p ? '' : 'tabindex="0" '}role="button" aria-label="${esc(name)}" ${p ? `data-p="${p.id}"` : `data-n="${n}"`}><path d="${d}" fill="color-mix(in oklab,${c} ${dim}%,var(--bg))" ${deep ? `stroke-width="${g > 7 ? .5 : g > 6 ? .9 : 1.5}"` : ''}/>${t}<title>${esc(name)}</title></g>`;
   }
-  const LX = -948, LW = 214, LH = 76, box = (id, y) => { const p = P[id]; const [a, ...b] = p.short.split(' '); return `<g class="seg ln" tabindex="0" role="button" aria-label="${esc(p.name + ', ' + p.rel)}" data-p="${id}"><path d="M${LX} ${y}h${LW}v${LH}h${-LW}Z" fill="color-mix(in oklab,var(--igor) ${p.st === 'src' ? 100 : 72}%,var(--bg))"/><text x="${LX + LW / 2}" y="${y + 27}" text-anchor="middle" font-size="17">${esc(a)}${b.length ? ' ' + esc(b.join(' ')) : ''}</text><text class="s" x="${LX + LW / 2}" y="${y + 52}" text-anchor="middle" font-size="13">${esc(p.years || p.rel)}</text><title>${esc(p.name)}</title></g>`; };
-  const chain = ['georgy', 'aristarkh', 'isaak', 'savva'], cy = i => -84 - i * 104;
-  let tail = `<g fill="none" stroke="var(--mut)" stroke-width="1.6"><path d="M-716 -36H${LX + LW}"/><path d="M${LX + LW / 2} ${cy(3) + LH}V${cy(0)}"/><path stroke-dasharray="5 6" d="M${LX + LW / 2} ${cy(3)}V${cy(4) + 62}"/></g>`;
-  tail += chain.map((id, i) => box(id, cy(i))).join('');
-  tail += `<g class="seg ln" tabindex="0" role="button" aria-label="Орловские Борцовы 1592–1710, родство не доказано" data-pl="orlov"><path d="M${LX} ${cy(4)}h${LW}v62h${-LW}Z" fill="var(--bg)" stroke="var(--mut)" stroke-width="1.6" stroke-dasharray="5 5"/><text x="${LX + LW / 2}" y="${cy(4) + 26}" text-anchor="middle" font-size="16">Орловские Борцовы</text><text class="s" x="${LX + LW / 2}" y="${cy(4) + 47}" text-anchor="middle" font-size="13">1592–1710 · родство не доказано</text></g>`;
-  tail += `<text class="s" x="${LX + LW / 2}" y="20" text-anchor="middle" font-size="13">прямая линия Борцовых</text>`;
   const f = portrait('sergey');
-  tw.innerHTML = `<svg id="fan" width="1676" height="842" viewBox="-956 -722 1676 842" style="display:block"><defs>${defs}<clipPath id="cc"><circle r="44" cy="-34"/></clipPath></defs>${tail}${s}
+  tw.innerHTML = `<svg id="fan" width="2000" height="1116" viewBox="-1000 -1000 2000 1116" style="display:block"><defs>${defs}<clipPath id="cc"><circle r="44" cy="-34"/></clipPath></defs>${s}
   <g class="seg" tabindex="0" role="button" aria-label="Сергей Борцов" data-p="sergey"><circle r="44" cy="-34" fill="var(--ink)"/>${f ? `<image href="/_blob/${esc(f.asset)}" x="-44" y="-78" width="88" height="88" preserveAspectRatio="xMidYMid slice" clip-path="url(#cc)"/>` : `<text y="-25" text-anchor="middle" font-size="27" style="fill:var(--bg)">СБ</text>`}<text y="38" text-anchor="middle" font-size="20">Сергей</text><text class="s" y="58" text-anchor="middle" font-size="14">1990</text></g>
   <g class="seg" tabindex="0" role="button" aria-label="Кира Борцова, сестра" data-p="kira"><rect x="62" y="16" width="120" height="50" rx="12" fill="var(--soft)"/><text x="122" y="38" text-anchor="middle" font-size="18">Кира</text><text class="s" x="122" y="56" text-anchor="middle" font-size="14">сестра, 2004</text></g>
   <g class="seg" tabindex="0" role="button" aria-label="Показать всю родню на схеме" data-scheme="1"><rect x="-222" y="16" width="160" height="50" rx="12" fill="var(--soft)"/><text x="-142" y="38" text-anchor="middle" font-size="16">Вся родня</text><text class="s" x="-142" y="56" text-anchor="middle" font-size="14">братья, сёстры, дяди</text></g></svg>`;
@@ -87,7 +83,7 @@ function scheme() {
 }
 function fitT() {
   const f = modes.tree === 'fan', w = innerWidth, h = innerHeight, small = w < 760, top = small ? 175 : 76, bot = small ? 130 : 84;
-  const xs = PEOPLE.filter(p => p.x), X0 = f ? 0 : Math.min(...xs.map(p => p.x)), Y0 = f ? 0 : Math.min(...xs.map(p => p.y)), W = f ? 1676 : Math.max(...xs.map(p => p.x)) + 180 - X0, H = f ? 830 : Math.max(...xs.map(p => p.y)) + 96 - Y0; let k = Math.min((w - 24) / W, (h - top - bot) / H, 1.4);
+  const xs = PEOPLE.filter(p => p.x), X0 = f ? 0 : Math.min(...xs.map(p => p.x)), Y0 = f ? 0 : Math.min(...xs.map(p => p.y)), W = f ? 2000 : Math.max(...xs.map(p => p.x)) + 180 - X0, H = f ? 1100 : Math.max(...xs.map(p => p.y)) + 96 - Y0; let k = Math.min((w - 24) / W, (h - top - bot) / H, 1.4);
   if (small) k = Math.max(k, f ? .6 : .66); else if (!f) k = Math.max(k, Math.min(.72, (w - 24) / W));
   T.k = k; T.x = small && !f ? w / 2 - 1265 * k : (w - W * k) / 2; T.y = small && !f ? h - bot - 20 - H * k : !f && H * k > h - top - bot ? h - bot - H * k : top + Math.max(0, (h - top - bot - H * k) / 2); T.x -= small && !f ? 0 : X0 * T.k; T.y -= Y0 * T.k; putT();
 }
